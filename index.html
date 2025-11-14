@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Escape Room: O Século de D. João V</title>
+    <!-- Carregar Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configuração do Tailwind para usar a fonte Inter -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'ouro': '#D4AF37', // Tom de dourado mantido
+                        'fundo': '#f3f4f6', // MUDADO: Cinza claro (em vez de azul escuro)
+                        'cartao': '#ffffff', // MUDADO: Branco (em vez de azul escuro)
+                        'texto-claro': '#1f2937', // MUDADO: Texto escuro (em vez de claro)
+                        'texto-escuro': '#111827', // MUDADO: Texto muito escuro (em vez de escuro)
+                    },
+                    boxShadow: {
+                        'ouro': '0 4px 15px rgba(212, 175, 55, 0.2)',
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Estilos CSS personalizados -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: tailwind.config.theme.extend.colors.fundo;
+            color: tailwind.config.theme.extend.colors['texto-claro']; /* Isto agora é texto escuro */
+        }
+        /* Ocultar ecrãs por defeito */
+        .ecra {
+            display: none;
+        }
+        /* Mostrar o ecrã ativo */
+        .ecra-ativa {
+            display: block;
+        }
+        /* Estilos para o feedback */
+        #feedback-banner {
+            position: fixed;
+            bottom: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            transition: bottom 0.5s ease-in-out;
+            z-index: 50;
+        }
+        #feedback-banner.show {
+            bottom: 20px;
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex items-center justify-center p-4">
+
+    <div class="max-w-3xl w-full mx-auto">
+
+        <!-- Ecrã de Introdução -->
+        <div id="ecra-introducao" class="ecra ecra-ativa bg-cartao p-8 rounded-xl shadow-ouro text-center">
+            <h1 class="text-4xl font-bold text-ouro mb-4">🗝️ Escape Room: O Século de D. João V</h1>
+            <p class="text-lg mb-6">És um viajante do tempo, mas a tua máquina avariou! Estás preso no Portugal de D. João V. Para reparares a máquina e voltares ao presente, tens de provar o teu conhecimento sobre esta época, abrindo quatro cadeados de segurança.</p>
+            <p class="mb-6">Só assim conseguirás o teu "Diploma de Bem Sucedido" e a tua passagem de volta!</p>
+
+            <!-- NOVO: Leitor de Áudio do Podcast -->
+            <div class="mb-6 bg-fundo p-4 rounded-lg">
+                <label for="podcast-player" class="block text-sm font-medium mb-2 text-ouro">Ouve o podcast para mais pistas e para o desafio final:</label>
+                <audio id="podcast-player" controls src="./Ouro_Brasil_comprou_Terror_Absoluto.mp3" class="w-full max-w-md mx-auto mt-2">
+                    O teu navegador não suporta o elemento de áudio.
+                </audio>
+            </div>
+            <!-- FIM DO NOVO -->
+
+            <div class="mb-6">
+                <label for="nome-jogador" class="block text-sm font-medium mb-2">Insere o teu nome, viajante:</label>
+                <input type="text" id="nome-jogador" class="w-full max-w-md mx-auto bg-fundo border border-gray-300 text-texto-claro rounded-lg p-3 text-center text-lg" placeholder="O teu nome...">
+            </div>
+            <button onclick="iniciarJogo()" class="bg-ouro hover:bg-yellow-600 text-texto-escuro font-bold py-3 px-8 rounded-lg text-xl transition duration-300 transform hover:scale-105">
+                Começar a Aventura!
+            </button>
+        </div>
+
+        <!-- Ecrã do Cadeado 1: A Inquisição -->
+        <div id="ecra-cadeado-1" class="ecra bg-cartao p-8 rounded-xl shadow-ouro">
+            <h2 class="text-3xl font-bold text-ouro mb-6 text-center">Cadeado 1: 🔥 Os Segredos da Inquisição</h2>
+            <p class="text-center mb-6">Para abrir o primeiro cadeado, tens de responder corretamente a três questões sobre o Tribunal do Santo Ofício.</p>
+            
+            <!-- NOVO: Barra de Status dos Cadeados -->
+            <div class="flex justify-center space-x-4 mb-6" id="status-bar-1">
+                <!-- O JavaScript vai preencher isto -->
+            </div>
+            
+            <form id="form-cadeado-1" class="space-y-6">
+                <!-- Pergunta 1 (Baseada na #3 do PDF) -->
+                <div class="bg-fundo p-6 rounded-lg">
+                    <label class="font-bold text-lg mb-3 block">1. Qual era o principal objetivo do Tribunal do Santo Ofício?</label>
+                    <div class="space-y-2">
+                        <div>
+                            <input type="radio" id="c1-q1-op1" name="c1-q1" value="a">
+                            <label for="c1-q1-op1" class="ml-2">Promover a educação religiosa.</label>
+                        </div>
+                        <div>
+                            <input type="radio" id="c1-q1-op2" name="c1-q1" value="b">
+                            <label for="c1-q1-op2" class="ml-2">Inquirir sobre desvios da fé católica.</label>
+                        </div>
+                        <div>
+                            <input type="radio" id="c1-q1-op3" name="c1-q1" value="c">
+                            <label for="c1-q1-op3" class="ml-2">Gerir os bens da Igreja.</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pergunta 2 (Baseada na #23 do PDF) -->
+                <div class="bg-fundo p-6 rounded-lg">
+                    <label for="c1-q2" class="font-bold text-lg mb-3 block">2. O Tribunal do Santo Ofício foi introduzido em Portugal no século... (Responde em numeração romana)</label>
+                    <input type="text" id="c1-q2" class="w-full bg-white border border-gray-300 text-texto-escuro rounded-lg p-3" placeholder="Ex: XX">
+                </div>
+
+                <!-- NOVA Pergunta 3 (Baseada na #4 do PDF) -->
+                <div class="bg-fundo p-6 rounded-lg">
+                    <label class="font-bold text-lg mb-3 block">3. Em que ano teve lugar o último auto de fé com condenação à fogueira em Portugal?</label>
+                    <div class="space-y-2">
+                        <div>
+                            <input type="radio" id="c1-q3-op1" name="c1-q3" value="a">
+                            <label for="c1-q3-op1" class="ml-2">1536</label>
+                        </div>
+                        <div>
+                            <input type="radio" id="c1-q3-op2" name="c1-q3" value="b">
+                            <label for="c1-q3-op2" class="ml-2">1766</label>
+                        </div>
+                        <div>
+                            <input type="radio" id="c1-q3-op3" name="c1-q3" value="c">
+                            <label for="c1-q3-op3" class="ml-2">1821</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <button type="button" onclick="verificarCadeado1()" class="bg-ouro hover:bg-yellow-600 text-texto-escuro font-bold py-2 px-6 rounded-lg text-lg transition duration-300">
+                        Tentar Abrir Cadeado 1
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Ecrã do Cadeado 2: O Poder Absoluto -->
+        <div id="ecra-cadeado-2" class="ecra bg-cartao p-8 rounded-xl shadow-ouro">
+            <h2 class="text-3xl font-bold text-ouro mb-6 text-center">Cadeado 2: 👑 O Rei Magnânimo</h2>
+            <p class="text-center mb-6">Muito bem! O primeiro cadeado abriu. Agora, prova o teu conhecimento sobre o Absolutismo Joanino.</p>
+            
+            <!-- NOVO: Barra de Status dos Cadeados -->
+            <div class="flex justify-center space-x-4 mb-6" id="status-bar-2">
+                <!-- O JavaScript vai preencher isto -->
+            </div>
+            
+            <form id="form-cadeado-2" class="space-y-6">
+                <!-- Pergunta 1 (Baseada na #8 do PDF) -->
+                <div class="bg-fundo p-6 rounded-lg">
+                    <label class="font-bold text-lg mb-3 block">1. Qual destas afirmações sobre o Absolutismo Joanino é FALSA?</label>
+                    <div class="space-y-2">
+                        <div>
+                            <input type="radio" id="c2-q1-op1" name="c2-q1" value="a">
+                            <label for="c2-q1-op1" class="ml-2">D. João V concentrou o poder nas suas mãos.</label>
+                        </div>
+                        <div>
+                            <input type="radio" id="c2-q1-op2" name="c2-q1" value="b">
+                            <label for="c2-q1-op2" class="ml-2">D. João V convocou Cortes frequentemente.</label>
+                        </div>
+                        <div>
+                            <input type="radio" id="c2-q1-op3" name="c2-q1" value="c">
+                            <label for="c2-q1-op3" class="ml-2">D. João V investiu em obras grandiosas.</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pergunta 2 (Baseada na #7 do PDF) -->
+                <div class="bg-fundo p-6 rounded-lg">
+                    <label class="font-bold text-lg mb-3 block">2. A que ordem social pertenciam os mercadores e artesãos no Antigo Regime português?</label>
+                    <div class="space-y-2">
+                        <div>
+                            <input type="radio" id="c2-q2-op1" name="c2-q2" value="a">
+                            <label for="c2-q2-op1" class="ml-2">Clero</label>
+                        </div>
+                        <div>
+                            <input type="radio" id="c2-q2-op2" name="c2-q2" value="b">
+                            <label for="c2-q2-op2" class="ml-2">Nobreza</label>
+                        </div>
+                        <div>
+                            <input type="radio" id="c2-q2-op3" name="c2-q2" value="c">
+                            <label for="c2-q2-op3" class="ml-2">Terceiro Estado</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- NOVA Pergunta 3 (Baseada na #6 do PDF) -->
+                <div class="bg-fundo p-6 rounded-lg">
+                    <label class="font-bold text-lg mb-3 block">3. Qual o nome do rei português que solicitou a criação do Tribunal do Santo Ofício em Portugal?</label>
+                    <div class="space-y-2">
+                        <div>
+                            <input type="radio" id="c2-q3-op1" name="c2-q3" value="a">
+                            <label for="c2-q3-op1" class="ml-2">D. Manuel I</label>
+                        </div>
+                        <div>
+                            <input type="radio" id="c2-q3-op2" name="c2-q3" value="b">
+                            <label for="c2-q3-op2" class="ml-2">D. José I</label>
+                        </div>
+                        <div>
+                            <input type="radio" id="c2-q3-op3" name="c2-q3" value="c">
+                            <label for="c2-q3-op3" class="ml-2">D. João III</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <button type="button" onclick="verificarCadeado2()" class="bg-ouro hover:bg-yellow-600 text-texto-escuro font-bold py-2 px-6 rounded-lg text-lg transition duration-300">
+                        Tentar Abrir Cadeado 2
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Ecrã do Cadeado 3: O Ouro e o Barroco -->
+        <div id="ecra-cadeado-3" class="ecra bg-cartao p-8 rounded-xl shadow-ouro">
+            <h2 class="text-3xl font-bold text-ouro mb-6 text-center">Cadeado 3: 🎨 O Ouro e a Arte</h2>
+            <p class="text-center mb-6">Excelente! Estás quase a conseguir! Este cadeado foca-se nas grandes obras e na arte da época.</p>
+            
+            <!-- NOVO: Barra de Status dos Cadeados -->
+            <div class="flex justify-center space-x-4 mb-6" id="status-bar-3">
+                <!-- O JavaScript vai preencher isto -->
+            </div>
+            
+            <form id="form-cadeado-3" class="space-y-6">
+                <!-- Pergunta 1 (Baseada na #18 do PDF) -->
+                <div class="bg-fundo p-6 rounded-lg">
+                    <label class="font-bold text-lg mb-3 block">1. Quais destas obras foram construídas por iniciativa de D. João V? (Seleciona todas as corretas)</label>
+                    <div class="space-y-2">
+                        <div>
+                            <input type="checkbox" id="c3-q1-op1" name="c3-q1" value="a">
+                            <label for="c3-q1-op1" class="ml-2">Torre de Belém</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="c3-q1-op2" name="c3-q1" value="b">
+                            <label for="c3-q1-op2" class="ml-2">Convento de Mafra</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="c3-q1-op3" name="c3-q1" value="c">
+                            <label for="c3-q1-op3" class="ml-2">Aqueduto das Águas Livres</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="c3-q1-op4" name="c3-q1" value="d">
+                            <label for="c3-q1-op4" class="ml-2">Mosteiro da Batalha</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pergunta 2 (Baseada na #22 do PDF) -->
+                <div class="bg-fundo p-6 rounded-lg">
+                    <label class="font-bold text-lg mb-3 block">2. Verdadeiro ou Falso: D. João V era um rei culto e apreciador das artes e ciências.</label>
+                    <div class="space-y-2">
+                        <div>
+                            <input type="radio" id="c3-q2-v" name="c3-q2" value="v">
+                            <label for="c3-q2-v" class="ml-2">Verdadeiro</label>
+                        </div>
+                        <div>
+                            <input type="radio" id="c3-q2-f" name="c3-q2" value="f">
+                            <label for="c3-q2-f" class="ml-2">Falso</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- NOVA Pergunta 3 (Baseada na #22 do PDF) -->
+                <div class="bg-fundo p-6 rounded-lg">
+                    <label class="font-bold text-lg mb-3 block">3. Verdadeiro ou Falso: A arte barroca serviu os interesses da Igreja Católica e das monarquias absolutistas.</label>
+                    <div class="space-y-2">
+                        <div>
+                            <input type="radio" id="c3-q3-v" name="c3-q3" value="v">
+                            <label for="c3-q3-v" class="ml-2">Verdadeiro</label>
+                        </div>
+                        <div>
+                            <input type="radio" id="c3-q3-f" name="c3-q3" value="f">
+                            <label for="c3-q3-f" class="ml-2">Falso</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <button type="button" onclick="verificarCadeado3()" class="bg-ouro hover:bg-yellow-600 text-texto-escuro font-bold py-2 px-6 rounded-lg text-lg transition duration-300">
+                        Tentar Abrir Cadeado 3
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- NOVO: Ecrã do Cadeado 4: O Paradoxo (Baseado no Podcast) -->
+        <div id="ecra-cadeado-4" class="ecra bg-cartao p-8 rounded-xl shadow-ouro">
+            <h2 class="text-3xl font-bold text-ouro mb-6 text-center">Cadeado 4: 🎭 O Paradoxo da Riqueza</h2>
+            <p class="text-center mb-6">Estás na reta final! O último cadeado guarda o maior segredo da época: o paradoxo entre a riqueza e o terror. Responde com base no podcast que ouviste.</p>
+            
+            <!-- NOVO: Barra de Status dos Cadeados -->
+            <div class="flex justify-center space-x-4 mb-6" id="status-bar-4">
+                <!-- O JavaScript vai preencher isto -->
+            </div>
+            
+            <form id="form-cadeado-4" class="space-y-6">
+                <!-- Pergunta 1 (Baseada no Podcast) -->
+                <div class="bg-fundo p-6 rounded-lg">
+                    <label class="font-bold text-lg mb-3 block">1. O podcast descreve um "espetáculo público" que D. João V e a família real assistiam das suas varandas, legitimando o terror. Que espetáculo era esse?</label>
+                    <div class="space-y-2">
+                        <div>
+                            <input type="radio" id="c4-q1-op1" name="c4-q1" value="a">
+                            <label for="c4-q1-op1" class="ml-2">As festas e banquetes no palácio.</label>
+                        </div>
+                        <div>
+                            <input type="radio" id="c4-q1-op2" name="c4-q1" value="b">
+                            <label for="c4-q1-op2" class="ml-2">Os autos de fé da Inquisição.</label>
+                        </div>
+                        <div>
+                            <input type="radio" id="c4-q1-op3" name="c4-q1" value="c">
+                            <label for="c4-q1-op3" class="ml-2">A construção do Convento de Mafra.</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pergunta 2 (Baseada no Podcast) -->
+                <div class="bg-fundo p-6 rounded-lg">
+                    <label class="font-bold text-lg mb-3 block">2. O podcast conclui que o esplendor (como a Biblioteca Joanina) e o terror (a Inquisição) eram "duas faces da mesma moeda". O que financiou ambos?</label>
+                    <div class="space-y-2">
+                        <div>
+                            <input type="radio" id="c4-q2-op1" name="c4-q2" value="a">
+                            <label for="c4-q2-op1" class="ml-2">O ouro do Brasil.</label>
+                        </div>
+                        <div>
+                            <input type="radio" id="c4-q2-op2" name="c4-q2" value="b">
+                            <label for="c4-q2-op2" class="ml-2">Os impostos pagos pela Nobreza.</label>
+                        </div>
+                        <div>
+                            <input type="radio" id="c4-q2-op3" name="c4-q2" value="c">
+                            <label for="c4-q2-op3" class="ml-2">A venda de especiarias da Índia.</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- NOVA Pergunta 3 (Baseada no Podcast) -->
+                <div class="bg-fundo p-6 rounded-lg">
+                    <label class="font-bold text-lg mb-3 block">3. Segundo o podcast, qual obra monumental é o símbolo do "templo ao conhecimento" que coexistia com o terror da Inquisição?</label>
+                    <div class="space-y-2">
+                        <div>
+                            <input type="radio" id="c4-q3-op1" name="c4-q3" value="a">
+                            <label for="c4-q3-op1" class="ml-2">Aqueduto das Águas Livres</label>
+                        </div>
+                        <div>
+                            <input type="radio" id="c4-q3-op2" name="c4-q3" value="b">
+                            <label for="c4-q3-op2" class="ml-2">Biblioteca Joanina (em Coimbra)</label>
+                        </div>
+                        <div>
+                            <input type="radio" id="c4-q3-op3" name="c4-q3" value="c">
+                            <label for="c4-q3-op3" class="ml-2">Convento de Mafra</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <button type="button" onclick="verificarCadeado4()" class="bg-ouro hover:bg-yellow-600 text-texto-escuro font-bold py-2 px-6 rounded-lg text-lg transition duration-300">
+                        Desbloquear o Paradox!
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Ecrã do Diploma -->
+        <div id="ecra-diploma" class="ecra bg-cartao p-8 rounded-xl shadow-ouro border-4 border-ouro">
+            <div class="text-center">
+                <!-- Ícone de Coroa (Realeza/Sucesso) -->
+                <svg class="w-16 h-16 mx-auto text-ouro mb-4" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M10 1L6 6h8l-4-5zm0 1.618L8.236 5H11.764L10 2.618zM1 6l4 5-1.5 6h13L15 11l4-5H1zm2.361 1H16.639l-3.17 4.227 1.264 4.773H5.268l1.264-4.773L3.361 7zM10 8a2 2 0 100 4 2 2 0 000-4zm0 1a1 1 0 110 2 1 1 0 010-2z"/>
+                </svg>
+                <h2 class="text-4xl font-bold text-ouro mb-4">Parabéns!</h2>
+                <p class="text-2xl mb-6">Conseguiste escapar do século XVIII!</p>
+                <p class="text-lg mb-8">Por provares o teu excelente conhecimento sobre o Absolutismo e o Barroco no tempo de D. João V, mereces este:</p>
+                <div class="bg-fundo p-6 rounded-lg w-full max-w-lg mx-auto">
+                    <h3 class="text-3xl font-bold text-texto-escuro mb-4">Diploma de Bem Sucedido</h3>
+                    <p class="text-lg">Conferido a:</p>
+                    <p id="nome-diploma" class="text-2xl text-ouro font-bold my-4">[Nome do Jogador]</p>
+                    <p class="text-sm">Por ter desbloqueado com sucesso os segredos do passado.</p>
+                </div>
+                <button onclick="reiniciarJogo()" class="mt-8 bg-gray-200 hover:bg-gray-300 text-texto-claro font-bold py-2 px-6 rounded-lg transition duration-300">
+                    Jogar Novamente
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Banner de Feedback (Sucesso/Erro) -->
+    <div id="feedback-banner" class="p-4 rounded-lg shadow-xl text-lg font-semibold text-center">
+        <span id="feedback-texto"></span>
+    </div>
+
+    <!-- Lógica do Jogo (JavaScript) -->
+    <script>
+        let nomeJogador = "";
+
+        // NOVO: SVGs dos Cadeados
+        const svgCadeadoFechado = `
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+        `;
+        const svgCadeadoAberto = `
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 11V7a4 4 0 118 0m-4 8v3m-6 2h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" />
+            </svg>
+        `;
+
+        // Função para mostrar um ecrã específico e ocultar os outros
+        function mostrarEcra(id) {
+            document.querySelectorAll('.ecra').forEach(ecra => {
+                ecra.classList.remove('ecra-ativa');
+            });
+            document.getElementById(id).classList.add('ecra-ativa');
+        }
+
+        // NOVO: Função para atualizar a barra de status dos cadeados
+        function atualizarStatusCadeados(statusBarId, abertos) {
+            const statusBar = document.getElementById(statusBarId);
+            if (!statusBar) return;
+
+            let htmlStatus = "";
+            for (let i = 0; i < 4; i++) {
+                if (i < abertos) {
+                    htmlStatus += svgCadeadoAberto;
+                } else {
+                    htmlStatus += svgCadeadoFechado;
+                }
+            }
+            statusBar.innerHTML = htmlStatus;
+        }
+
+        // Função para mostrar feedback (sucesso ou erro)
+        function mostrarFeedback(mensagem, tipo = 'erro') {
+            const banner = document.getElementById('feedback-banner');
+            const texto = document.getElementById('feedback-texto');
+            
+            texto.innerText = mensagem;
+            
+            if (tipo === 'sucesso') {
+                banner.className = 'bg-green-600 text-white p-4 rounded-lg shadow-xl text-lg font-semibold text-center show';
+            } else {
+                banner.className = 'bg-red-600 text-white p-4 rounded-lg shadow-xl text-lg font-semibold text-center show';
+            }
+
+            // Esconder o banner depois de 3 segundos
+            setTimeout(() => {
+                banner.classList.remove('show');
+            }, 3000);
+        }
+
+        // Função para iniciar o jogo (do ecrã de introdução)
+        function iniciarJogo() {
+            nomeJogador = document.getElementById('nome-jogador').value;
+            if (nomeJogador.trim() === "") {
+                mostrarFeedback("Por favor, insere o teu nome para começar!");
+                return;
+            }
+            // Coloca o nome no diploma
+            document.getElementById('nome-diploma').innerText = nomeJogador;
+            
+            // NOVO: Preenche a barra de status inicial
+            atualizarStatusCadeados('status-bar-1', 0);
+            
+            // Avança para o primeiro cadeado
+            mostrarEcra('ecra-cadeado-1');
+        }
+
+        // Função para verificar as respostas do Cadeado 1
+        function verificarCadeado1() {
+            // Resposta correta à Q1 (Baseada na #3 do PDF)
+            const q1Correta = document.getElementById('c1-q1-op2').checked; // "Inquirir sobre desvios da fé católica."
+            
+            // Resposta correta à Q2 (Baseada na #23 do PDF)
+            const q2Input = document.getElementById('c1-q2').value.trim().toUpperCase();
+            const q2Correta = (q2Input === 'XVI');
+
+            // Resposta correta à Q3 (Baseada na #4 do PDF)
+            const q3Correta = document.getElementById('c1-q3-op2').checked; // 1766
+
+            if (q1Correta && q2Correta && q3Correta) {
+                mostrarFeedback("Correto! O primeiro cadeado abriu.", 'sucesso');
+                // Espera 2 segundos e avança para o próximo ecrã
+                setTimeout(() => {
+                    atualizarStatusCadeados('status-bar-2', 1); // NOVO
+                    mostrarEcra('ecra-cadeado-2');
+                }, 2000);
+            } else {
+                mostrarFeedback("Incorreto. Revê as tuas respostas e tenta novamente!");
+            }
+        }
+
+        // Função para verificar as respostas do Cadeado 2
+        function verificarCadeado2() {
+            // Resposta correta à Q1 (Baseada na #8 do PDF)
+            const q1Correta = document.getElementById('c2-q1-op2').checked; // "D. João V convocou Cortes frequentemente." (A afirmação FALSA)
+            
+            // Resposta correta à Q2 (Baseada na #7 do PDF)
+            const q2Correta = document.getElementById('c2-q2-op3').checked; // "Terceiro Estado"
+            
+            // Resposta correta à Q3 (Baseada na #6 do PDF)
+            const q3Correta = document.getElementById('c2-q3-op3').checked; // D. João III
+
+            if (q1Correta && q2Correta && q3Correta) {
+                mostrarFeedback("Fantástico! O segundo cadeado está aberto.", 'sucesso');
+                setTimeout(() => {
+                    atualizarStatusCadeados('status-bar-3', 2); // NOVO
+                    mostrarEcra('ecra-cadeado-3');
+                }, 2000);
+            } else {
+                mostrarFeedback("Uma das respostas está errada. Tenta outra vez!");
+            }
+        }
+
+        // Função para verificar as respostas do Cadeado 3
+        function verificarCadeado3() {
+            // Respostas corretas à Q1 (Baseada na #18 do PDF)
+            const q1_op1 = document.getElementById('c3-q1-op1').checked; // Torre de Belém (Falso)
+            const q1_op2 = document.getElementById('c3-q1-op2').checked; // Convento de Mafra (Verdadeiro)
+            const q1_op3 = document.getElementById('c3-q1-op3').checked; // Aqueduto das Águas Livres (Verdadeiro)
+            const q1_op4 = document.getElementById('c3-q1-op4').checked; // Mosteiro da Batalha (Falso)
+            
+            const q1Correta = !q1_op1 && q1_op2 && q1_op3 && !q1_op4; // Apenas B e C devem estar marcadas
+
+            // Resposta correta à Q2 (Baseada na #22 do PDF)
+            const q2Correta = document.getElementById('c3-q2-v').checked; // "Verdadeiro"
+
+            // Resposta correta à Q3 (Baseada na #22 do PDF)
+            const q3Correta = document.getElementById('c3-q3-v').checked; // "Verdadeiro"
+
+            if (q1Correta && q2Correta && q3Correta) {
+                mostrarFeedback("Correto! O terceiro cadeado cedeu!", 'sucesso');
+                setTimeout(() => {
+                    atualizarStatusCadeados('status-bar-4', 3); // NOVO
+                    mostrarEcra('ecra-cadeado-4'); // Alterado de 'ecra-diploma' para 'ecra-cadeado-4'
+                }, 2000);
+            } else {
+                mostrarFeedback("Quase lá! Mas as respostas não estão certas. Revê e tenta de novo!");
+            }
+        }
+
+        // NOVO: Função para verificar as respostas do Cadeado 4
+        function verificarCadeado4() {
+            // Resposta correta à Q1 (Baseada no Podcast)
+            const q1Correta = document.getElementById('c4-q1-op2').checked; // "Os autos de fé da Inquisição."
+            
+            // Resposta correta à Q2 (Baseada no Podcast)
+            const q2Correta = document.getElementById('c4-q2-op1').checked; // "O ouro do Brasil."
+
+            // Resposta correta à Q3 (Baseada no Podcast)
+            const q3Correta = document.getElementById('c4-q3-op2').checked; // "Biblioteca Joanina"
+
+            if (q1Correta && q2Correta && q3Correta) {
+                mostrarFeedback("Conseguiste! O paradoxo está resolvido! A máquina do tempo está reparada!", 'sucesso');
+                setTimeout(() => {
+                    mostrarEcra('ecra-diploma');
+                }, 2000);
+            } else {
+                mostrarFeedback("Algo não bate certo. O paradoxo continua por resolver. Tenta de novo!");
+            }
+        }
+
+
+        // Função para reiniciar o jogo
+        function reiniciarJogo() {
+            // Limpar formulários
+            document.getElementById('form-cadeado-1').reset();
+            document.getElementById('form-cadeado-2').reset();
+            document.getElementById('form-cadeado-3').reset();
+            document.getElementById('form-cadeado-4').reset(); // Adicionado
+            document.getElementById('nome-jogador').value = "";
+
+            // NOVO: Limpar as barras de status
+            for (let i = 1; i <= 4; i++) {
+                const statusBar = document.getElementById(`status-bar-${i}`);
+                if (statusBar) {
+                    statusBar.innerHTML = "";
+                }
+            }
+
+            // Parar e reiniciar o áudio
+            const audioPlayer = document.getElementById('podcast-player');
+            if (audioPlayer) {
+                audioPlayer.pause();
+                audioPlayer.currentTime = 0;
+            }
+            
+            // Voltar ao ecrã inicial
+            mostrarEcra('ecra-introducao');
+        }
+    </script>
+</body>
+</html>
